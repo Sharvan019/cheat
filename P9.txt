@@ -1,0 +1,40 @@
+import pandas as pd
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+
+# Initialize the simulator
+simulator = AerSimulator()
+
+print("Toffoli (CCNOT) Gate Behavior for All 3-Qubit States:\n")
+
+# Loop through all 8 possible initial states for 3 qubits
+for q2_val in [0, 1]:
+    for q1_val in [0, 1]:
+        for q0_val in [0, 1]:
+            # Create a 3-qubit circuit with 3 classical bits
+            qc = QuantumCircuit(3, 3)
+
+            # 1. Initialize input states
+            if q0_val == 1:
+                qc.x(0)
+            if q1_val == 1:
+                qc.x(1)
+            if q2_val == 1:
+                qc.x(2)
+
+            # 2. Apply Toffoli (CCNOT) gate
+            # q0 and q1 are control qubits; q2 is the target qubit
+            qc.ccx(0, 1, 2)
+
+            # 3. Measure qubits to classical bits
+            qc.measure([0, 1, 2], [0, 1, 2])
+
+            # Run the circuit
+            job = simulator.run(qc, shots=10)
+            result = job.result()
+            counts = result.get_counts()
+
+            # Print results
+            print(f"--- Input State: |{q2_val}{q1_val}{q0_val}> ---")
+            print("Circuit Diagram:\n", qc)
+            print(f"Measurement Counts (Format 'q2 q1 q0'): {counts}\n")
